@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - name: Test API
+        if: hashFiles('apps/api/src/**/*.test.ts') != ''
+        run: npm run test -w @justarter/api
+      - name: Test Web
+        if: hashFiles('apps/web/src/**/*.test.tsx') != ''
+        run: npm run test -w @justarter/web
+      - name: Build API
+        if: hashFiles('apps/api/src/server.ts') != ''
+        run: npm run build -w @justarter/api
+      - name: Build Web
+        if: hashFiles('apps/web/src/main.tsx') != ''
+        run: npm run build -w @justarter/web
